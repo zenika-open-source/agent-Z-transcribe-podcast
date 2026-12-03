@@ -192,36 +192,12 @@ public class TranscribeApp {
         boolean currentReadingMode = (Boolean) Jt.sessionState().getOrDefault("readingMode", true);
         boolean currentIncludeTimestamps = (Boolean) Jt.sessionState().getOrDefault("includeTimestamps", false);
         boolean currentGenerateYoutubeChapters = (Boolean) Jt.sessionState().getOrDefault("generateYoutubeChapters", false);
-        String prompt = "";
-
-        if (currentGenerateTranscription) {
-            if (currentReadingMode) {
-                prompt += "The transcription is arranged to be readable like a book.";
-            } else {
-                prompt += "The transcription must be equivalent to the audio.";
-            }
-
-            if (currentIncludeTimestamps) {
-                prompt += " Add timestamps in [HH:MM:SS] format at the beginning of each section or topic change " +
-                        "to easily locate passages in the audio.";
-            }
-        } else {
-            prompt += "Do NOT transcribe the full audio.";
-        }
-
-        if (currentGenerateYoutubeChapters) {
-            prompt += " Generate YouTube chapters in French for this episode. " +
-                    "Format each chapter strictly as `MM:SS - Chapter Title` (or `HH:MM:SS - Chapter Title` if the audio is over an hour). " +
-                    "The first chapter MUST start at `00:00` (e.g., `00:00 - Introduction`), there must be at least 3 chapters in chronological order, " +
-                    "and each chapter must be at least 10 seconds long.";
-            if (currentGenerateTranscription) {
-                prompt += " Present the YouTube chapters in a dedicated section before the full transcription.";
-            }
-        }
-
-        if (context != null && !context.trim().isEmpty()) {
-            prompt += " Context: " + context.trim();
-        }
+        String prompt = buildPrompt(
+                currentGenerateTranscription,
+                currentReadingMode,
+                currentIncludeTimestamps,
+                currentGenerateYoutubeChapters,
+                context);
 
         // Process the audio file
         byte[] audioBytes = uploadedFile.content();
@@ -277,7 +253,47 @@ public class TranscribeApp {
 
     }
 
-    private static @NotNull String getMimeType(String fileName) {
+    static String buildPrompt(
+            boolean generateTranscription,
+            boolean readingMode,
+            boolean includeTimestamps,
+            boolean generateYoutubeChapters,
+            String context) {
+        String prompt = "";
+
+        if (generateTranscription) {
+            if (readingMode) {
+                prompt += "The transcription is arranged to be readable like a book.";
+            } else {
+                prompt += "The transcription must be equivalent to the audio.";
+            }
+
+            if (includeTimestamps) {
+                prompt += " Add timestamps in [HH:MM:SS] format at the beginning of each section or topic change " +
+                        "to easily locate passages in the audio.";
+            }
+        } else {
+            prompt += "Do NOT transcribe the full audio.";
+        }
+
+        if (generateYoutubeChapters) {
+            prompt += " Generate YouTube chapters in French for this episode. " +
+                    "Format each chapter strictly as `MM:SS - Chapter Title` (or `HH:MM:SS - Chapter Title` if the audio is over an hour). " +
+                    "The first chapter MUST start at `00:00` (e.g., `00:00 - Introduction`), there must be at least 3 chapters in chronological order, " +
+                    "and each chapter must be at least 10 seconds long.";
+            if (generateTranscription) {
+                prompt += " Present the YouTube chapters in a dedicated section before the full transcription.";
+            }
+        }
+
+        if (context != null && !context.trim().isEmpty()) {
+            prompt += " Context: " + context.trim();
+        }
+
+        return prompt;
+    }
+
+    static @NotNull String getMimeType(String fileName) {
         String mimeType;
         if (fileName.endsWith(".mp3")) {
             mimeType = "audio/mpeg";
@@ -289,11 +305,11 @@ public class TranscribeApp {
         return mimeType;
     }
 
-    private boolean isFileExtensionValid(final String filename) {
+    static boolean isFileExtensionValid(final String filename) {
         return filename.endsWith(".mp3") || filename.endsWith(".wav") || filename.endsWith(".m4a");
     }
 
-    private String createActionButtonsHtml(String text, String filename) {
+    static String createActionButtonsHtml(String text, String filename) {
         if (text == null || text.isEmpty()) {
             return "";
         }
