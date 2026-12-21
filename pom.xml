@@ -9,7 +9,7 @@
     <version>1.4.0</version>
 
     <properties>
-        <adk-java-version>1.16.0</adk-java-version>
+        <adk-java-version>2.0.0</adk-java-version>
     </properties>
 
     <dependencies>
